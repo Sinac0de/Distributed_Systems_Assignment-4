@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kafka-finance
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: finance-config
+  namespace: kafka-finance
+data:
+  KAFKA_BOOTSTRAP: "kafka:9092"
+  KAFKA_TOPIC: "financial-events"
+  KAFKA_DLQ_TOPIC: "financial-events-dlq"
+  POSTGRES_DB: "finance"
+  POSTGRES_HOST: "postgres"
+  POSTGRES_PORT: "5432"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-secret
+  namespace: kafka-finance
+type: Opaque
+stringData:
+  POSTGRES_USER: "postgres"
+  POSTGRES_PASSWORD: "change-me-local"
+  DATABASE_URL: "postgresql://postgres:change-me-local@postgres:5432/finance"

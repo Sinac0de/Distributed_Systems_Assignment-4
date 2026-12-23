@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: producer
+  namespace: kafka-finance
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: producer
+  template:
+    metadata:
+      labels:
+        app: producer
+    spec:
+      containers:
+        - name: producer
+          image: sinac0des/kafka-finance-producer:v1
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: finance-config
+          env:
+            - name: KAFKA_BOOTSTRAP
+              value: "kafka.kafka-finance.svc.cluster.local:9092"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consumer-analytics
+  namespace: kafka-finance
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: consumer-analytics
+  template:
+    metadata:
+      labels:
+        app: consumer-analytics
+    spec:
+      containers:
+        - name: consumer
+          image: sinac0des/kafka-finance-consumer:v1
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: finance-config
+            - secretRef:
+                name: postgres-secret
+          env:
+            - name: KAFKA_BOOTSTRAP
+              value: "kafka.kafka-finance.svc.cluster.local:9092"
+            - name: SERVICE_NAME
+              value: "analytics"
+            - name: CONSUMER_GROUP
+              value: "analytics-group"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consumer-fraud
+  namespace: kafka-finance
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: consumer-fraud
+  template:
+    metadata:
+      labels:
+        app: consumer-fraud
+    spec:
+      containers:
+        - name: consumer
+          image: sinac0des/kafka-finance-consumer:v1
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: finance-config
+            - secretRef:
+                name: postgres-secret
+          env:
+            - name: KAFKA_BOOTSTRAP
+              value: "kafka.kafka-finance.svc.cluster.local:9092"
+            - name: SERVICE_NAME
+              value: "fraud"
+            - name: CONSUMER_GROUP
+              value: "fraud-group"
